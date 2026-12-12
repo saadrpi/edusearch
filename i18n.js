@@ -21,7 +21,6 @@ const I18N = {
     g2t: "Semester and lab fees", g2p: "Charged every semester or trimester. Lab-heavy subjects such as CSE, EEE and Pharmacy pay more.",
     g3t: "One-time admission fee", g3p: "Usually ৳15,000–৳40,000 at entry, plus a refundable security deposit at some universities.",
     g4t: "Waivers and scholarships", g4p: "Strong SSC/HSC results, siblings, freedom fighter quota and semester GPA can cut tuition by 10–100%.",
-    tip: "Use the “Expected waiver” slider above to see how a scholarship changes your total.",
     footP: "A fee-first way to choose a private university and subject in Bangladesh.",
     footSmall: "Fees shown are approximate estimates and change every intake. EduSearch is independent and not affiliated with any university or the UGC. Always check the official university website before you apply.",
     lakh: "lakh",
@@ -39,6 +38,21 @@ const I18N = {
     choose: "Choose university", uniN: n => `University ${n}`, pickOne: "Pick a university to start comparing.",
     thSubject: "Subject", withWaiver: w => `(${w}% waiver)`, notOffered: "Not offered",
     location: "Location", foundedCap: "Founded", listed: "Programmes listed", redNote: "Lowest fee in each row is shown in red."
+    ,
+    ssc: "SSC GPA", hsc: "HSC GPA", group: "HSC group", anyGroup: "Any group", gSci: "Science", gBus: "Business Studies", gHum: "Humanities",
+    golden: "Golden A+ in both", eligibleOnly: "Only programmes I qualify for",
+    filters: "Filters", yourResults: "Your SSC & HSC results", feeRange: "Fee range", minFee: "Minimum", maxFee: "Maximum",
+    area: "Area", allAreas: "All areas", rangeOut: (a, b) => `${a} to ${b}`,
+    waiverFrom: (w, t) => `Your results (combined GPA ${t}) suggest about ${w}% waiver at most universities.`,
+    waiverNone: "Enter both GPAs to estimate your result-based waiver.",
+    waiverBad: "GPA must be between 1.00 and 5.00.",
+    hiddenN: n => `${n} more programme${n > 1 ? "s" : ""} hidden by typical entry requirements.`,
+    showAll: "Show them",
+    wtH: "Typical result-based waiver", wtNote: "A common pattern; each university sets its own rules and amounts.",
+    wt: ["Golden A+ in both SSC and HSC", "GPA 5.00 in both", "Combined GPA 9.50 or more", "Combined GPA 9.00 to 9.49", "Combined GPA 8.50 to 8.99", "Combined GPA 8.00 to 8.49", "Below 8.00"],
+    erH: "Typical entry requirements", erNote: "Check each university's admission circular; some ask for more.",
+    er: [["Most programmes", "GPA 2.50 in each of SSC and HSC, 6.00 combined"], ["CSE, EEE, Civil, Architecture", "HSC Science, same GPA minimum"], ["Pharmacy", "HSC Science, GPA 3.50 in each, 8.00 combined"]],
+    tip: "Enter your SSC and HSC GPA in the filters to estimate your waiver, or set it yourself with the slider."
   },
   bn: {
     langBtn: "English",
@@ -58,7 +72,6 @@ const I18N = {
     g2t: "সেমিস্টার ও ল্যাব ফি", g2p: "প্রতি সেমিস্টার বা ট্রাইমেস্টারে নেওয়া হয়। CSE, EEE ও ফার্মেসির মতো ল্যাবনির্ভর বিষয়ে বেশি লাগে।",
     g3t: "এককালীন ভর্তি ফি", g3p: "সাধারণত ভর্তির সময় ৳১৫,০০০–৳৪০,০০০, কিছু বিশ্ববিদ্যালয়ে ফেরতযোগ্য জামানতসহ।",
     g4t: "ওয়েভার ও বৃত্তি", g4p: "SSC/HSC-এর ভালো ফল, ভাইবোন, মুক্তিযোদ্ধা কোটা ও সেমিস্টার GPA-র ভিত্তিতে টিউশন ১০–১০০% কমতে পারে।",
-    tip: "বৃত্তিতে আপনার মোট খরচ কতটা বদলায় দেখতে ওপরের “প্রত্যাশিত ওয়েভার” স্লাইডার ব্যবহার করুন।",
     footP: "বাংলাদেশে প্রাইভেট বিশ্ববিদ্যালয় ও বিষয় বেছে নেওয়ার ফি-কেন্দ্রিক উপায়।",
     footSmall: "দেখানো ফি আনুমানিক এবং প্রতি ভর্তিতে বদলায়। EduSearch স্বাধীন, কোনো বিশ্ববিদ্যালয় বা ইউজিসির সঙ্গে যুক্ত নয়। আবেদনের আগে সবসময় বিশ্ববিদ্যালয়ের অফিসিয়াল ওয়েবসাইট দেখুন।",
     lakh: "লাখ",
@@ -76,5 +89,20 @@ const I18N = {
     choose: "বিশ্ববিদ্যালয় বেছে নিন", uniN: n => `বিশ্ববিদ্যালয় ${n}`, pickOne: "তুলনা শুরু করতে একটি বিশ্ববিদ্যালয় বেছে নিন।",
     thSubject: "বিষয়", withWaiver: w => `(${w}% ওয়েভার)`, notOffered: "নেই",
     location: "অবস্থান", foundedCap: "প্রতিষ্ঠা", listed: "তালিকাভুক্ত প্রোগ্রাম", redNote: "প্রতিটি সারির সর্বনিম্ন ফি লাল রঙে দেখানো হয়েছে।"
+    ,
+    ssc: "SSC জিপিএ", hsc: "HSC জিপিএ", group: "HSC বিভাগ", anyGroup: "যেকোনো বিভাগ", gSci: "বিজ্ঞান", gBus: "ব্যবসায় শিক্ষা", gHum: "মানবিক",
+    golden: "দুটিতেই গোল্ডেন A+", eligibleOnly: "শুধু যেগুলোতে আমি আবেদন করতে পারি",
+    filters: "ফিল্টার", yourResults: "আপনার SSC ও HSC ফল", feeRange: "ফি পরিসর", minFee: "সর্বনিম্ন", maxFee: "সর্বোচ্চ",
+    area: "এলাকা", allAreas: "সব এলাকা", rangeOut: (a, b) => `${a} থেকে ${b}`,
+    waiverFrom: (w, t) => `আপনার ফল (মোট জিপিএ ${t}) অনুযায়ী বেশিরভাগ বিশ্ববিদ্যালয়ে আনুমানিক ${w}% ওয়েভার।`,
+    waiverNone: "ফলভিত্তিক ওয়েভার হিসাব করতে দুটি জিপিএ দিন।",
+    waiverBad: "জিপিএ ১.০০ থেকে ৫.০০-এর মধ্যে হতে হবে।",
+    hiddenN: n => `ভর্তির সাধারণ যোগ্যতার কারণে আরও ${n}টি প্রোগ্রাম লুকানো আছে।`,
+    showAll: "দেখান",
+    wtH: "ফলভিত্তিক সাধারণ ওয়েভার", wtNote: "প্রচলিত একটি ধরন; প্রতিটি বিশ্ববিদ্যালয় নিজের নিয়ম ও হার ঠিক করে।",
+    wt: ["SSC ও HSC দুটিতেই গোল্ডেন A+", "দুটিতেই জিপিএ ৫.০০", "মোট জিপিএ ৯.৫০ বা বেশি", "মোট জিপিএ ৯.০০ থেকে ৯.৪৯", "মোট জিপিএ ৮.৫০ থেকে ৮.৯৯", "মোট জিপিএ ৮.০০ থেকে ৮.৪৯", "৮.০০-এর কম"],
+    erH: "ভর্তির সাধারণ যোগ্যতা", erNote: "প্রতিটি বিশ্ববিদ্যালয়ের ভর্তি বিজ্ঞপ্তি দেখুন; কোথাও আরও বেশি চাওয়া হয়।",
+    er: [["বেশিরভাগ প্রোগ্রাম", "SSC ও HSC প্রতিটিতে জিপিএ ২.৫০, মোট ৬.০০"], ["CSE, EEE, সিভিল, স্থাপত্য", "HSC বিজ্ঞান, একই ন্যূনতম জিপিএ"], ["ফার্মেসি", "HSC বিজ্ঞান, প্রতিটিতে ৩.৫০, মোট ৮.০০"]],
+    tip: "ওয়েভার হিসাব করতে ফিল্টারে আপনার SSC ও HSC জিপিএ দিন, অথবা স্লাইডার দিয়ে নিজে ঠিক করুন।"
   }
 };

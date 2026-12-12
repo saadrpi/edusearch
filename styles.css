@@ -153,3 +153,41 @@ td.na{color:var(--mute)}
 .langbtn:hover{background:#ffffff1f}
 :root:lang(bn) h1{line-height:1.25}
 :root:lang(bn) h2,:root:lang(bn) h3{line-height:1.3}
+
+/* filters sidebar */
+input[type=number]{font:inherit;font-size:16px;min-height:44px;padding:8px 12px;border:1.5px solid #c5d6ce;border-radius:10px;background:#fff;color:#10201a;width:100%}
+.layout{display:grid;grid-template-columns:minmax(0,290px) minmax(0,1fr);gap:32px;align-items:start}
+.filters{position:sticky;top:76px;max-height:calc(100vh - 92px);overflow:auto;border:1.5px solid var(--line);border-radius:14px;background:var(--panel);padding:4px 18px 18px}
+.filters summary{font:700 20px/1 "Anek Bangla",sans-serif;padding:14px 0;cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center}
+.filters summary::-webkit-details-marker{display:none}
+.filters summary::after{content:"+";font-size:24px}
+.filters[open] summary::after{content:"–"}
+.fbody{display:grid;gap:18px}
+fieldset{border:0;margin:0;padding:0;display:grid;gap:10px}
+legend{font:700 17px/1.2 "Anek Bangla",sans-serif;padding:0;margin-bottom:10px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.filters select,.filters input[type=number]{background:var(--bg);color:var(--ink);border-color:var(--line)}
+.wnote{margin:0;font-size:14px;color:var(--mute)}
+.finder .wnote{color:#3d5249}
+.wnote.bad{color:var(--red);font-weight:600}
+.rangeOut{margin:0;font-weight:700}
+.layout .toolbar{border-top:0;padding-top:0;justify-content:space-between}
+.hidden{margin:0 0 10px;font-size:14px;color:var(--mute)}
+.link{font:inherit;font-weight:600;color:var(--bar);background:none;border:0;padding:8px 4px;cursor:pointer;text-decoration:underline}
+
+/* guide tables */
+.gt{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:40px;margin-top:40px}
+.gt h3{font-size:22px;margin-bottom:12px}
+.wt{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) 3.2em;gap:12px;align-items:center;padding:7px 0;border-bottom:1px solid #ffffff33}
+.wt i{height:10px;background:#ffffff26;border-radius:5px;overflow:hidden}
+.wt i b{display:block;height:100%;background:var(--red)}
+.wt strong{text-align:right}
+.er{display:grid;gap:2px;padding:9px 0;border-bottom:1px solid #ffffff33}
+.er span{color:#e2f3ec}
+.gt .small{color:#bfe0d3;margin:10px 0 0}
+
+@media(max-width:860px){
+  .layout{grid-template-columns:minmax(0,1fr);gap:16px}
+  .filters{position:static;max-height:none}
+  .gt{grid-template-columns:minmax(0,1fr)}
+}

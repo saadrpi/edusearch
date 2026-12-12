@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>EduSearch</title>
-<meta name="claude:search" content="EduSearch is a search website for choosing Bangladeshi private universities and subjects by tuition fee. Visitors filter programmes by subject, city, budget and expected waiver, see fees as ranked bars, browse subject price ranges and compare universities side by side. Switches between English and Bangla. Bottle green and red design with a campus illustration, like a university finder or fee comparison site.">
+<meta name="claude:search" content="EduSearch is a search website for choosing Bangladeshi private universities and subjects by tuition fee. Visitors enter SSC and HSC GPA to estimate a result-based waiver and hide programmes they may not qualify for, then filter by fee range, city, area and subject, see fees as ranked bars, browse subject price ranges and compare universities side by side. Switches between English and Bangla. Bottle green and red design with a campus illustration, like a university finder or fee comparison site.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@500;700;800&family=Hind+Siliguri:wght@400;500;600&display=swap" rel="stylesheet">
@@ -32,17 +32,21 @@
       <p class="lead" data-t="lead">Search programmes at Bangladeshi private universities, set your budget and see total tuition side by side before you apply.</p>
       <form id="finder" class="finder" autocomplete="off">
         <label class="full"><span data-t="qLabel">University or subject</span>
-          <input id="q" type="search" data-tp="qPh" placeholder="Try “CSE”, “NSU” or “Pharmacy”">
+          <input data-f="q" type="search" data-tp="qPh" placeholder="Try “CSE”, “NSU” or “Pharmacy”">
+        </label>
+        <label><span data-t="ssc">SSC GPA</span>
+          <input data-f="ssc" type="number" inputmode="decimal" step="0.01" min="1" max="5" placeholder="5.00">
+        </label>
+        <label><span data-t="hsc">HSC GPA</span>
+          <input data-f="hsc" type="number" inputmode="decimal" step="0.01" min="1" max="5" placeholder="4.75">
         </label>
         <label><span data-t="subject">Subject</span>
-          <select id="subject"><option value="" data-t="allSubjects">All subjects</option></select>
+          <select data-f="subject" class="subjSel"></select>
         </label>
-        <label><span data-t="city">City</span>
-          <select id="city"><option value="" data-t="allCities">All cities</option></select>
+        <label><span data-t="group">HSC group</span>
+          <select data-f="group" class="groupSel"></select>
         </label>
-        <label class="full"><span><span data-t="maxLabel">Maximum total tuition:</span> <b id="maxOut"></b></span>
-          <input id="max" type="range" min="200000" max="1600000" step="20000">
-        </label>
+        <p class="full wnote" aria-live="polite"></p>
         <button type="submit" class="btn" data-t="go">Show programmes</button>
       </form>
     </div>
@@ -88,25 +92,59 @@
         <h2 id="resTitle">Programmes</h2>
         <p class="note" data-t="resNote">Indicative total tuition for the full degree, sample figures for planning. Confirm current fees with each university.</p>
       </div>
-      <div class="toolbar">
-        <label><span data-t="sort">Sort</span>
-          <select id="sort">
-            <option value="fee" data-t="sFee">Lowest total fee</option>
-            <option value="-fee" data-t="sFeeD">Highest total fee</option>
-            <option value="credit" data-t="sCredit">Lowest per credit</option>
-            <option value="name" data-t="sName">University name</option>
-          </select>
-        </label>
-        <label class="grow"><span><span data-t="waiver">Expected waiver:</span> <b id="waiverOut">0%</b></span>
-          <input id="waiver" type="range" min="0" max="100" step="5" value="0">
-        </label>
-        <div class="seg" role="group" aria-label="View">
-          <button type="button" data-view="list" class="on" data-t="vList">By programme</button>
-          <button type="button" data-view="uni" data-t="vUni">By university</button>
+      <div class="layout">
+        <details class="filters" id="filters" open>
+          <summary data-t="filters">Filters</summary>
+          <div class="fbody">
+            <fieldset>
+              <legend data-t="yourResults">Your SSC &amp; HSC results</legend>
+              <div class="two">
+                <label><span data-t="ssc">SSC GPA</span><input data-f="ssc" type="number" inputmode="decimal" step="0.01" min="1" max="5" placeholder="5.00"></label>
+                <label><span data-t="hsc">HSC GPA</span><input data-f="hsc" type="number" inputmode="decimal" step="0.01" min="1" max="5" placeholder="4.75"></label>
+              </div>
+              <label><span data-t="group">HSC group</span><select data-f="group" class="groupSel"></select></label>
+              <label class="chk"><input type="checkbox" data-f="golden"> <span data-t="golden">Golden A+ in both</span></label>
+              <p class="wnote" aria-live="polite"></p>
+              <label><span><span data-t="waiver">Expected waiver:</span> <b class="waiverOut">0%</b></span>
+                <input data-f="waiver" type="range" min="0" max="100" step="5"></label>
+              <label class="chk"><input type="checkbox" data-f="eligibleOnly"> <span data-t="eligibleOnly">Only programmes I qualify for</span></label>
+            </fieldset>
+            <fieldset>
+              <legend data-t="feeRange">Fee range</legend>
+              <p class="rangeOut"></p>
+              <label><span data-t="minFee">Minimum</span><input data-f="min" type="range" min="0" max="1600000" step="20000"></label>
+              <label><span data-t="maxFee">Maximum</span><input data-f="max" type="range" min="0" max="1600000" step="20000"></label>
+            </fieldset>
+            <fieldset>
+              <legend data-t="location">Location</legend>
+              <label><span data-t="city">City</span><select data-f="city" class="citySel"></select></label>
+              <label><span data-t="area">Area</span><select data-f="area" class="areaSel"></select></label>
+            </fieldset>
+            <fieldset>
+              <legend data-t="subject">Subject</legend>
+              <select data-f="subject" class="subjSel" aria-label="Subject"></select>
+            </fieldset>
+            <button type="button" id="reset" class="ghost" data-t="reset">Reset filters</button>
+          </div>
+        </details>
+        <div>
+          <div class="toolbar">
+            <label><span data-t="sort">Sort</span>
+              <select data-f="sort">
+                <option value="fee" data-t="sFee">Lowest total fee</option>
+                <option value="-fee" data-t="sFeeD">Highest total fee</option>
+                <option value="credit" data-t="sCredit">Lowest per credit</option>
+                <option value="name" data-t="sName">University name</option>
+              </select>
+            </label>
+            <div class="seg" role="group" aria-label="View">
+              <button type="button" data-view="list" class="on" data-t="vList">By programme</button>
+              <button type="button" data-view="uni" data-t="vUni">By university</button>
+            </div>
+          </div>
+          <div id="results"></div>
         </div>
-        <button type="button" id="reset" class="ghost" data-t="reset">Reset filters</button>
       </div>
-      <div id="results"></div>
     </div>
   </section>
 
@@ -140,6 +178,7 @@
         <div><b data-t="g3t">One-time admission fee</b><p data-t="g3p">Usually ৳15,000–৳40,000 at entry, plus a refundable security deposit at some universities.</p></div>
         <div><b data-t="g4t">Waivers and scholarships</b><p data-t="g4p">Strong SSC/HSC results, siblings, freedom fighter quota and semester GPA can cut tuition by 10–100%.</p></div>
       </div>
+      <div class="gt" id="guideTables"></div>
       <p class="tip" data-t="tip">Use the “Expected waiver” slider above to see how a scholarship changes your total.</p>
     </div>
   </section>
