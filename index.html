@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EduSearch</title>
+<meta name="claude:search" content="EduSearch is a search website for choosing Bangladeshi private universities and subjects by tuition fee. Visitors filter programmes by subject, city, budget and expected waiver, see fees as ranked bars, browse subject price ranges and compare universities side by side. Bottle green and red design with a campus illustration, like a university finder or fee comparison site.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@500;700;800&family=Hind+Siliguri:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<header class="nav">
+  <div class="wrap navrow">
+    <a class="logo" href="#top" aria-label="EduSearch home"><span class="dot"></span>EduSearch</a>
+    <nav class="links">
+      <a href="#search">Search</a>
+      <a href="#subjects">Subjects</a>
+      <a href="#compare">Compare</a>
+      <a href="#guide">Fee guide</a>
+    </nav>
+  </div>
+</header>
+
+<section class="hero" id="top">
+  <div class="wrap herogrid">
+    <div>
+      <h1>Find the private university that fits your budget</h1>
+      <p class="lead">Search programmes at Bangladeshi private universities, set your budget and see total tuition side by side before you apply.</p>
+      <form id="finder" class="finder" autocomplete="off">
+        <label class="full">University or subject
+          <input id="q" type="search" placeholder="Try “CSE”, “NSU” or “Pharmacy”">
+        </label>
+        <label>Subject
+          <select id="subject"><option value="">All subjects</option></select>
+        </label>
+        <label>City
+          <select id="city"><option value="">All cities</option></select>
+        </label>
+        <label class="full">Maximum total tuition: <b id="maxOut"></b>
+          <input id="max" type="range" min="200000" max="1600000" step="20000">
+        </label>
+        <button type="submit" class="btn">Show programmes</button>
+      </form>
+    </div>
+    <figure class="art" aria-hidden="true">
+      <svg viewBox="0 0 480 400" role="img">
+        <circle cx="250" cy="170" r="130" fill="#f42a41"/>
+        <rect x="0" y="300" width="480" height="100" fill="#004d38"/>
+        <g fill="#fff">
+          <polygon points="130,150 250,92 370,150"/>
+          <rect x="140" y="150" width="220" height="16"/>
+          <rect x="150" y="174" width="16" height="104"/><rect x="190" y="174" width="16" height="104"/>
+          <rect x="230" y="174" width="16" height="104"/><rect x="254" y="174" width="16" height="104"/>
+          <rect x="294" y="174" width="16" height="104"/><rect x="334" y="174" width="16" height="104"/>
+          <rect x="126" y="278" width="248" height="14"/><rect x="112" y="292" width="276" height="10"/>
+        </g>
+        <rect x="236" y="214" width="28" height="64" fill="#004d38"/>
+        <g fill="#0b8a62">
+          <circle cx="62" cy="262" r="34"/><circle cx="92" cy="280" r="24"/><rect x="58" y="276" width="8" height="28" fill="#003b2b"/>
+          <circle cx="420" cy="258" r="38"/><circle cx="390" cy="282" r="22"/><rect x="416" y="276" width="8" height="28" fill="#003b2b"/>
+        </g>
+        <g fill="#fff">
+          <polygon points="250,40 300,58 250,76 200,58"/>
+          <rect x="226" y="64" width="48" height="16" rx="3"/>
+          <rect x="296" y="58" width="3" height="26"/><circle cx="297.5" cy="86" r="5"/>
+        </g>
+        <g fill="#fff" opacity=".9">
+          <rect x="40" y="330" width="120" height="10" rx="5"/><rect x="200" y="350" width="170" height="10" rx="5"/><rect x="390" y="330" width="60" height="10" rx="5"/>
+        </g>
+      </svg>
+      <figcaption id="heroStat"></figcaption>
+    </figure>
+  </div>
+</section>
+
+<section class="stats">
+  <div class="wrap statrow" id="stats"></div>
+</section>
+
+<main>
+  <section id="search" class="band">
+    <div class="wrap">
+      <div class="head">
+        <h2 id="resTitle">Programmes</h2>
+        <p class="note">Indicative total tuition for the full degree, sample figures for planning. Confirm current fees with each university.</p>
+      </div>
+      <div class="toolbar">
+        <label>Sort
+          <select id="sort">
+            <option value="fee">Lowest total fee</option>
+            <option value="-fee">Highest total fee</option>
+            <option value="credit">Lowest per credit</option>
+            <option value="name">University name</option>
+          </select>
+        </label>
+        <label class="grow">Expected waiver: <b id="waiverOut">0%</b>
+          <input id="waiver" type="range" min="0" max="100" step="5" value="0">
+        </label>
+        <div class="seg" role="group" aria-label="View">
+          <button type="button" data-view="list" class="on">By programme</button>
+          <button type="button" data-view="uni">By university</button>
+        </div>
+        <button type="button" id="reset" class="ghost">Reset filters</button>
+      </div>
+      <div id="results"></div>
+    </div>
+  </section>
+
+  <section id="subjects" class="band alt">
+    <div class="wrap">
+      <div class="head">
+        <h2>What each subject costs</h2>
+        <p class="note">Range of total tuition across all universities listed. Pick a subject to see every option.</p>
+      </div>
+      <div id="subjectGrid" class="subgrid"></div>
+    </div>
+  </section>
+
+  <section id="compare" class="band">
+    <div class="wrap">
+      <div class="head">
+        <h2>Compare universities</h2>
+        <p class="note">Choose up to three, or tick “Compare” on any result.</p>
+      </div>
+      <div class="pickers" id="pickers"></div>
+      <div id="compareOut"></div>
+    </div>
+  </section>
+
+  <section id="guide" class="band green">
+    <div class="wrap">
+      <h2>How private university fees add up</h2>
+      <div class="steps">
+        <div><b>Credits × per-credit fee</b><p>Most of the cost. Engineering and Pharmacy degrees carry 140–165 credits, Business and Arts 120–136.</p></div>
+        <div><b>Semester and lab fees</b><p>Charged every semester or trimester. Lab-heavy subjects such as CSE, EEE and Pharmacy pay more.</p></div>
+        <div><b>One-time admission fee</b><p>Usually ৳15,000–৳40,000 at entry, plus a refundable security deposit at some universities.</p></div>
+        <div><b>Waivers and scholarships</b><p>Strong SSC/HSC results, siblings, freedom fighter quota and semester GPA can cut tuition by 10–100%.</p></div>
+      </div>
+      <p class="tip">Use the “Expected waiver” slider above to see how a scholarship changes your total.</p>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">
+  <div class="wrap footrow">
+    <div><a class="logo" href="#top"><span class="dot"></span>EduSearch</a>
+      <p>A fee-first way to choose a private university and subject in Bangladesh.</p></div>
+    <p class="small">Fees shown are approximate estimates and change every intake. EduSearch is independent and not affiliated with any university or the UGC. Always check the official university website before you apply.</p>
+  </div>
+</footer>
+
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
