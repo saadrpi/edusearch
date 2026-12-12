@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>EduSearch</title>
-<meta name="claude:search" content="EduSearch is a search website for choosing Bangladeshi private universities and subjects by tuition fee. Visitors filter programmes by subject, city, budget and expected waiver, see fees as ranked bars, browse subject price ranges and compare universities side by side. Bottle green and red design with a campus illustration, like a university finder or fee comparison site.">
+<meta name="claude:search" content="EduSearch is a search website for choosing Bangladeshi private universities and subjects by tuition fee. Visitors filter programmes by subject, city, budget and expected waiver, see fees as ranked bars, browse subject price ranges and compare universities side by side. Switches between English and Bangla. Bottle green and red design with a campus illustration, like a university finder or fee comparison site.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@500;700;800&family=Hind+Siliguri:wght@400;500;600&display=swap" rel="stylesheet">
@@ -16,10 +16,11 @@
   <div class="wrap navrow">
     <a class="logo" href="#top" aria-label="EduSearch home"><span class="dot"></span>EduSearch</a>
     <nav class="links">
-      <a href="#search">Search</a>
-      <a href="#subjects">Subjects</a>
-      <a href="#compare">Compare</a>
-      <a href="#guide">Fee guide</a>
+      <a href="#search" data-t="navSearch">Search</a>
+      <a href="#subjects" data-t="navSubjects">Subjects</a>
+      <a href="#compare" data-t="navCompare">Compare</a>
+      <a href="#guide" data-t="navGuide">Fee guide</a>
+      <button type="button" id="lang" class="langbtn" lang="bn" data-t="langBtn">বাংলা</button>
     </nav>
   </div>
 </header>
@@ -27,22 +28,22 @@
 <section class="hero" id="top">
   <div class="wrap herogrid">
     <div>
-      <h1>Find the private university that fits your budget</h1>
-      <p class="lead">Search programmes at Bangladeshi private universities, set your budget and see total tuition side by side before you apply.</p>
+      <h1 data-t="h1">Find the private university that fits your budget</h1>
+      <p class="lead" data-t="lead">Search programmes at Bangladeshi private universities, set your budget and see total tuition side by side before you apply.</p>
       <form id="finder" class="finder" autocomplete="off">
-        <label class="full">University or subject
-          <input id="q" type="search" placeholder="Try “CSE”, “NSU” or “Pharmacy”">
+        <label class="full"><span data-t="qLabel">University or subject</span>
+          <input id="q" type="search" data-tp="qPh" placeholder="Try “CSE”, “NSU” or “Pharmacy”">
         </label>
-        <label>Subject
-          <select id="subject"><option value="">All subjects</option></select>
+        <label><span data-t="subject">Subject</span>
+          <select id="subject"><option value="" data-t="allSubjects">All subjects</option></select>
         </label>
-        <label>City
-          <select id="city"><option value="">All cities</option></select>
+        <label><span data-t="city">City</span>
+          <select id="city"><option value="" data-t="allCities">All cities</option></select>
         </label>
-        <label class="full">Maximum total tuition: <b id="maxOut"></b>
+        <label class="full"><span><span data-t="maxLabel">Maximum total tuition:</span> <b id="maxOut"></b></span>
           <input id="max" type="range" min="200000" max="1600000" step="20000">
         </label>
-        <button type="submit" class="btn">Show programmes</button>
+        <button type="submit" class="btn" data-t="go">Show programmes</button>
       </form>
     </div>
     <figure class="art" aria-hidden="true">
@@ -85,25 +86,25 @@
     <div class="wrap">
       <div class="head">
         <h2 id="resTitle">Programmes</h2>
-        <p class="note">Indicative total tuition for the full degree, sample figures for planning. Confirm current fees with each university.</p>
+        <p class="note" data-t="resNote">Indicative total tuition for the full degree, sample figures for planning. Confirm current fees with each university.</p>
       </div>
       <div class="toolbar">
-        <label>Sort
+        <label><span data-t="sort">Sort</span>
           <select id="sort">
-            <option value="fee">Lowest total fee</option>
-            <option value="-fee">Highest total fee</option>
-            <option value="credit">Lowest per credit</option>
-            <option value="name">University name</option>
+            <option value="fee" data-t="sFee">Lowest total fee</option>
+            <option value="-fee" data-t="sFeeD">Highest total fee</option>
+            <option value="credit" data-t="sCredit">Lowest per credit</option>
+            <option value="name" data-t="sName">University name</option>
           </select>
         </label>
-        <label class="grow">Expected waiver: <b id="waiverOut">0%</b>
+        <label class="grow"><span><span data-t="waiver">Expected waiver:</span> <b id="waiverOut">0%</b></span>
           <input id="waiver" type="range" min="0" max="100" step="5" value="0">
         </label>
         <div class="seg" role="group" aria-label="View">
-          <button type="button" data-view="list" class="on">By programme</button>
-          <button type="button" data-view="uni">By university</button>
+          <button type="button" data-view="list" class="on" data-t="vList">By programme</button>
+          <button type="button" data-view="uni" data-t="vUni">By university</button>
         </div>
-        <button type="button" id="reset" class="ghost">Reset filters</button>
+        <button type="button" id="reset" class="ghost" data-t="reset">Reset filters</button>
       </div>
       <div id="results"></div>
     </div>
@@ -112,8 +113,8 @@
   <section id="subjects" class="band alt">
     <div class="wrap">
       <div class="head">
-        <h2>What each subject costs</h2>
-        <p class="note">Range of total tuition across all universities listed. Pick a subject to see every option.</p>
+        <h2 data-t="subjH">What each subject costs</h2>
+        <p class="note" data-t="subjNote">Range of total tuition across all universities listed. Pick a subject to see every option.</p>
       </div>
       <div id="subjectGrid" class="subgrid"></div>
     </div>
@@ -122,8 +123,8 @@
   <section id="compare" class="band">
     <div class="wrap">
       <div class="head">
-        <h2>Compare universities</h2>
-        <p class="note">Choose up to three, or tick “Compare” on any result.</p>
+        <h2 data-t="cmpH">Compare universities</h2>
+        <p class="note" data-t="cmpNote">Choose up to three, or tick “Compare” on any result.</p>
       </div>
       <div class="pickers" id="pickers"></div>
       <div id="compareOut"></div>
@@ -132,14 +133,14 @@
 
   <section id="guide" class="band green">
     <div class="wrap">
-      <h2>How private university fees add up</h2>
+      <h2 data-t="guideH">How private university fees add up</h2>
       <div class="steps">
-        <div><b>Credits × per-credit fee</b><p>Most of the cost. Engineering and Pharmacy degrees carry 140–165 credits, Business and Arts 120–136.</p></div>
-        <div><b>Semester and lab fees</b><p>Charged every semester or trimester. Lab-heavy subjects such as CSE, EEE and Pharmacy pay more.</p></div>
-        <div><b>One-time admission fee</b><p>Usually ৳15,000–৳40,000 at entry, plus a refundable security deposit at some universities.</p></div>
-        <div><b>Waivers and scholarships</b><p>Strong SSC/HSC results, siblings, freedom fighter quota and semester GPA can cut tuition by 10–100%.</p></div>
+        <div><b data-t="g1t">Credits × per-credit fee</b><p data-t="g1p">Most of the cost. Engineering and Pharmacy degrees carry 140–165 credits, Business and Arts 120–136.</p></div>
+        <div><b data-t="g2t">Semester and lab fees</b><p data-t="g2p">Charged every semester or trimester. Lab-heavy subjects such as CSE, EEE and Pharmacy pay more.</p></div>
+        <div><b data-t="g3t">One-time admission fee</b><p data-t="g3p">Usually ৳15,000–৳40,000 at entry, plus a refundable security deposit at some universities.</p></div>
+        <div><b data-t="g4t">Waivers and scholarships</b><p data-t="g4p">Strong SSC/HSC results, siblings, freedom fighter quota and semester GPA can cut tuition by 10–100%.</p></div>
       </div>
-      <p class="tip">Use the “Expected waiver” slider above to see how a scholarship changes your total.</p>
+      <p class="tip" data-t="tip">Use the “Expected waiver” slider above to see how a scholarship changes your total.</p>
     </div>
   </section>
 </main>
@@ -147,12 +148,13 @@
 <footer class="foot">
   <div class="wrap footrow">
     <div><a class="logo" href="#top"><span class="dot"></span>EduSearch</a>
-      <p>A fee-first way to choose a private university and subject in Bangladesh.</p></div>
-    <p class="small">Fees shown are approximate estimates and change every intake. EduSearch is independent and not affiliated with any university or the UGC. Always check the official university website before you apply.</p>
+      <p data-t="footP">A fee-first way to choose a private university and subject in Bangladesh.</p></div>
+    <p class="small" data-t="footSmall">Fees shown are approximate estimates and change every intake. EduSearch is independent and not affiliated with any university or the UGC. Always check the official university website before you apply.</p>
   </div>
 </footer>
 
 <script src="data.js"></script>
+<script src="i18n.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

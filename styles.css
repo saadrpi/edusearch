@@ -149,3 +149,7 @@ td.na{color:var(--mute)}
   table{font-size:13px}
   th,td{padding:8px 6px}
 }
+.langbtn{font:inherit;font-weight:600;min-height:40px;padding:0 14px;margin-left:6px;border:1.5px solid #ffffff80;border-radius:99px;background:transparent;color:#fff;cursor:pointer}
+.langbtn:hover{background:#ffffff1f}
+:root:lang(bn) h1{line-height:1.25}
+:root:lang(bn) h2,:root:lang(bn) h3{line-height:1.3}

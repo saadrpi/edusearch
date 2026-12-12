@@ -4,16 +4,16 @@
 // Format per programme: [subjectCode, totalCredits, totalFeeBDT]
 
 const SUBJECTS = {
-  CSE:  { name: "Computer Science & Engineering", short: "CSE", years: 4, group: "Engineering" },
-  EEE:  { name: "Electrical & Electronic Engineering", short: "EEE", years: 4, group: "Engineering" },
-  CE:   { name: "Civil Engineering", short: "Civil", years: 4, group: "Engineering" },
-  ARCH: { name: "Architecture", short: "Architecture", years: 5, group: "Engineering" },
-  BBA:  { name: "Business Administration (BBA)", short: "BBA", years: 4, group: "Business" },
-  ECO:  { name: "Economics", short: "Economics", years: 4, group: "Business" },
-  ENG:  { name: "English", short: "English", years: 4, group: "Arts" },
-  MED:  { name: "Media & Journalism", short: "Media", years: 4, group: "Arts" },
-  LAW:  { name: "Law (LLB Hons)", short: "Law", years: 4, group: "Arts" },
-  PHR:  { name: "Pharmacy (B.Pharm)", short: "Pharmacy", years: 4, group: "Health" }
+  CSE:  { name: "Computer Science & Engineering", short: "CSE", years: 4, group: "Engineering" , bn: "কম্পিউটার বিজ্ঞান ও প্রকৌশল", bnShort: "CSE" },
+  EEE:  { name: "Electrical & Electronic Engineering", short: "EEE", years: 4, group: "Engineering" , bn: "তড়িৎ ও ইলেকট্রনিক প্রকৌশল", bnShort: "EEE" },
+  CE:   { name: "Civil Engineering", short: "Civil", years: 4, group: "Engineering" , bn: "পুরকৌশল (সিভিল)", bnShort: "সিভিল" },
+  ARCH: { name: "Architecture", short: "Architecture", years: 5, group: "Engineering" , bn: "স্থাপত্য", bnShort: "স্থাপত্য" },
+  BBA:  { name: "Business Administration (BBA)", short: "BBA", years: 4, group: "Business" , bn: "ব্যবসায় প্রশাসন (BBA)", bnShort: "BBA" },
+  ECO:  { name: "Economics", short: "Economics", years: 4, group: "Business" , bn: "অর্থনীতি", bnShort: "অর্থনীতি" },
+  ENG:  { name: "English", short: "English", years: 4, group: "Arts" , bn: "ইংরেজি", bnShort: "ইংরেজি" },
+  MED:  { name: "Media & Journalism", short: "Media", years: 4, group: "Arts" , bn: "গণমাধ্যম ও সাংবাদিকতা", bnShort: "গণমাধ্যম" },
+  LAW:  { name: "Law (LLB Hons)", short: "Law", years: 4, group: "Arts" , bn: "আইন (LLB অনার্স)", bnShort: "আইন" },
+  PHR:  { name: "Pharmacy (B.Pharm)", short: "Pharmacy", years: 4, group: "Health" , bn: "ফার্মেসি (B.Pharm)", bnShort: "ফার্মেসি" }
 };
 
 const UNIVERSITIES = [
@@ -60,5 +60,37 @@ const UNIVERSITIES = [
   { id: "vu", name: "Varendra University", short: "VU", city: "Rajshahi", area: "Chandrima", founded: 2012, web: "https://vu.edu.bd",
     p: [["CSE",150,420000],["EEE",150,410000],["PHR",160,560000],["BBA",128,330000],["ENG",128,260000],["LAW",135,300000]] },
   { id: "nubt", name: "Northern University of Business & Technology Khulna", short: "NUBTK", city: "Khulna", area: "Sonadanga", founded: 2012, web: "https://nubtkhulna.ac.bd",
-    p: [["CSE",155,360000],["EEE",155,350000],["CE",155,370000],["BBA",128,280000],["ENG",128,220000]] }
+    p: [["CSE",155,360000],["EEE",155,350000],["CE",155,370000],["BBA",128,280000],["ENG",128,220000]] },
+  { id: "eu", name: "Eastern University", short: "EU", city: "Dhaka", area: "Ashulia", founded: 2003, web: "https://easternuni.edu.bd",
+    p: [["CSE",148,480000],["EEE",148,470000],["BBA",128,400000],["ENG",128,300000],["LAW",135,380000]] },
+  { id: "ndub", name: "Notre Dame University Bangladesh", short: "NDUB", city: "Dhaka", area: "Arambagh, Motijheel", founded: 2013, web: "https://ndub.edu.bd",
+    p: [["CSE",148,600000],["BBA",128,520000],["ENG",123,420000],["LAW",135,500000]] },
+  { id: "cub", name: "Canadian University of Bangladesh", short: "CUB", city: "Dhaka", area: "Merul Badda", founded: 2016, web: "https://cub.edu.bd",
+    p: [["CSE",140,650000],["EEE",140,630000],["BBA",128,580000],["ENG",123,450000]] },
+  { id: "uits", name: "University of Information Technology & Sciences", short: "UITS", city: "Dhaka", area: "Baridhara", founded: 2003, web: "https://uits.edu.bd",
+    p: [["CSE",160,480000],["EEE",160,470000],["CE",160,480000],["BBA",136,380000],["PHR",160,560000],["ENG",128,290000],["LAW",135,360000]] },
+  { id: "miu", name: "Manarat International University", short: "MIU", city: "Dhaka", area: "Ashulia", founded: 2001, web: "https://manarat.ac.bd",
+    p: [["CSE",148,420000],["BBA",136,340000],["ENG",128,260000],["LAW",135,320000],["PHR",160,520000]] },
+  { id: "wub", name: "World University of Bangladesh", short: "WUB", city: "Dhaka", area: "Uttara", founded: 2003, web: "https://wub.edu.bd",
+    p: [["CSE",160,440000],["EEE",160,430000],["CE",160,450000],["ARCH",180,560000],["BBA",136,360000],["ENG",128,270000],["LAW",135,330000]] },
+  { id: "prime", name: "Prime University", short: "Prime", city: "Dhaka", area: "Mirpur", founded: 2002, web: "https://primeuniversity.edu.bd",
+    p: [["CSE",160,400000],["EEE",160,390000],["CE",160,410000],["BBA",136,330000],["ENG",128,250000],["LAW",135,300000]] },
+  { id: "nub", name: "Northern University Bangladesh", short: "NUB", city: "Dhaka", area: "Dakshinkhan", founded: 2002, web: "https://nub.ac.bd",
+    p: [["CSE",160,450000],["EEE",160,440000],["BBA",136,360000],["ENG",128,270000],["LAW",135,330000],["PHR",160,540000]] },
+  { id: "cityu", name: "City University", short: "CU", city: "Dhaka", area: "Birulia, Savar", founded: 2002, web: "https://cityuniversity.ac.bd",
+    p: [["CSE",156,420000],["EEE",156,410000],["BBA",128,340000],["ENG",128,260000],["LAW",135,310000],["PHR",160,520000]] },
+  { id: "pciu", name: "Port City International University", short: "PCIU", city: "Chattogram", area: "Khulshi", founded: 2013, web: "https://portcity.edu.bd",
+    p: [["CSE",160,400000],["EEE",160,390000],["CE",160,410000],["BBA",136,320000],["ENG",128,250000],["LAW",135,290000]] },
+  { id: "bgctub", name: "BGC Trust University Bangladesh", short: "BGCTUB", city: "Chattogram", area: "Chandanaish", founded: 2001, web: "https://bgctub.ac.bd",
+    p: [["CSE",160,380000],["CE",160,390000],["BBA",136,300000],["ENG",128,240000],["LAW",135,280000],["PHR",160,480000]] },
+  { id: "neub", name: "North East University Bangladesh", short: "NEUB", city: "Sylhet", area: "Telihaor", founded: 2012, web: "https://neub.edu.bd",
+    p: [["CSE",148,360000],["BBA",136,290000],["ENG",128,230000],["LAW",135,270000]] },
+  { id: "siu", name: "Sylhet International University", short: "SIU", city: "Sylhet", area: "Shamimabad", founded: 2001, web: "https://siu.edu.bd",
+    p: [["CSE",160,360000],["EEE",160,350000],["BBA",136,290000],["ENG",128,230000],["LAW",135,270000]] },
+  { id: "nbiu", name: "North Bengal International University", short: "NBIU", city: "Rajshahi", area: "Alupotti", founded: 2013, web: "https://nbiu.edu.bd",
+    p: [["CSE",150,360000],["BBA",128,290000],["ENG",128,230000],["LAW",135,270000]] },
+  { id: "kkbau", name: "Khulna Khan Bahadur Ahsanullah University", short: "KKBAU", city: "Khulna", area: "Boyra", founded: 2013, web: "https://kkbau.ac.bd",
+    p: [["CSE",155,340000],["EEE",155,330000],["BBA",128,270000],["ENG",128,210000],["LAW",135,250000]] },
+  { id: "bu", name: "Britannia University", short: "BU", city: "Cumilla", area: "Paduar Bazar", founded: 2016, web: "https://britannia.edu.bd",
+    p: [["CSE",150,340000],["BBA",128,270000],["ENG",128,210000],["LAW",135,250000]] }
 ];
