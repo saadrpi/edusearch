@@ -258,6 +258,10 @@
     return parts.join(" · ");
   }
 
+  const compactMQ = window.matchMedia("(max-width: 600px)");
+  let compact = compactMQ.matches;
+  const wvOpen = new Set();
+  compactMQ.addEventListener("change", e => { compact = e.matches; renderWaivers(); });
   function renderWaivers() {
     const res = results();
     const order = [...WAIVER_UNIS.sort((a, b) => a.name.localeCompare(b.name)),
@@ -272,10 +276,15 @@
             return `<li class="${hit ? "hit" : ""}"><span>${esc(condLabel(r))}<span class="sub"> ${esc(durText(r.dur))}</span></span><b>${num(r.pct)}%</b></li>`;
           }).join("")}</ul>`
         : `<p class="nopol">${esc(T("noPolicyLong"))}</p>`;
-      return `<article class="card wcard${pol.rules.length ? "" : " off"}"><h3>${esc(u.name)}</h3>
-        <div class="sub">${esc(u.short)} · ${esc(cityName(u.city))}</div>${body}
+      const top = pol.rules.length ? Math.max(...pol.rules.map(r => r.pct)) : 0;
+      const mine = applied.size ? Math.max(...[...applied].map(r => r.pct)) : 0;
+      const badge = mine ? `<span class="wbadge you">${esc(T("wvYou")(num(mine)))}</span>`
+        : top ? `<span class="wbadge">${esc(T("wvUpTo")(num(top)))}</span>` : `<span class="wbadge no">${esc(T("wvNoneShort"))}</span>`;
+      const open = !compact || wvOpen.has(u.id);
+      return `<details class="card wcard${pol.rules.length ? "" : " off"}" data-wv="${u.id}"${open ? " open" : ""}><summary><span class="wsum"><h3>${esc(u.name)}</h3>
+        <span class="sub">${esc(u.short)} · ${esc(cityName(u.city))}</span></span>${badge}</summary>${body}
         ${note ? `<p class="small">${esc(note)}</p>` : ""}
-        <div class="links2"><a href="${esc(pol.src || u.web)}" target="_blank" rel="noopener">${esc(T(pol.src ? "official" : "web"))}</a></div></article>`;
+        <div class="links2"><a href="${esc(pol.src || u.web)}" target="_blank" rel="noopener">${esc(T(pol.src ? "official" : "web"))}</a></div></details>`;
     }).join("");
   }
 
@@ -346,6 +355,18 @@
     const b = e.target.closest("[data-subj]");
     if (b) { st.subject = b.dataset.subj; st.q = ""; st.sort = "fee"; limit = 25; render(); $("#search").scrollIntoView(); }
   });
+
+  $("#waiverList").addEventListener("toggle", e => {
+    const d = e.target.closest?.("[data-wv]");
+    if (d && compact) d.open ? wvOpen.add(d.dataset.wv) : wvOpen.delete(d.dataset.wv);
+  }, true);
+
+  // Bottom tab bar: highlight the section in view
+  const tabs = [...$$("[data-tab]")];
+  const io = new IntersectionObserver(es => es.forEach(e => {
+    if (e.isIntersecting) tabs.forEach(t => t.classList.toggle("on", t.dataset.tab === e.target.id));
+  }), { rootMargin: "-45% 0px -50% 0px" });
+  tabs.forEach(t => { const sec = document.getElementById(t.dataset.tab); if (sec) io.observe(sec); });
 
   if (window.matchMedia("(max-width: 860px)").matches) $("#filters").open = false;
   applyLang(); render();
