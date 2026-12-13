@@ -220,7 +220,7 @@ td .kind{margin-top:2px}
 .jfhrow{display:grid;grid-template-columns:auto 1fr;gap:24px;align-items:center;padding-block:20px}
 .jfhimg{margin:0;width:150px}
 .jfhimg img{display:block;width:150px;height:150px;object-fit:cover;object-position:50% 20%;border-radius:8px;filter:grayscale(1)}
-.jfhimg figcaption{font-size:.72rem;opacity:.7;margin-top:4px}
+.jfhimg figcaption{white-space:nowrap;font-size:.72rem;opacity:.7;margin-top:4px}
 .jfhkick{margin:0;color:var(--red);font-weight:700;text-transform:uppercase;letter-spacing:.06em;font-size:.8rem}
 .jfh h2{margin:2px 0 4px;font-size:clamp(1.5rem,3.5vw,2.2rem);line-height:1.15}
 .jfhname{margin:0 0 6px;font-weight:600}
@@ -232,3 +232,29 @@ td .kind{margin-top:2px}
   .jfhimg,.jfhimg img{width:110px;height:auto}
   .jfhimg img{height:110px}
 }
+
+/* Contact */
+.ctgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:20px;margin-top:20px}
+.ctside{display:grid;gap:20px;align-content:start}
+.ctcard{display:grid;gap:8px;justify-items:start}
+.ctcard p{margin:0}
+.ctcard .btn{grid-column:auto;padding:0 18px}
+.ctmail{font-weight:700;font-size:1.1rem;color:light-dark(#006a4e,#6fd3ad);word-break:break-all}
+.ctform{display:grid;gap:14px}
+.ctform input,.ctform textarea,.chatbox textarea{font:inherit;font-size:16px;padding:8px 12px;border:1.5px solid #c5d6ce;border-radius:10px;background:#fff;color:#10201a;width:100%;box-sizing:border-box;min-height:44px}
+.ctform textarea,.chatbox textarea{resize:vertical}
+.ctform .small,.chatbox .small{margin:0;font-size:13px;opacity:.75}
+@media (max-width:760px){.ctgrid{grid-template-columns:1fr}}
+
+/* Chat */
+.chatfab{position:fixed;right:20px;bottom:20px;z-index:30;display:flex;align-items:center;gap:8px;font:inherit;font-weight:700;min-height:52px;padding:0 20px;border:0;border-radius:26px;background:var(--red);color:#fff;cursor:pointer;box-shadow:0 6px 20px rgba(0,0,0,.25)}
+.chatfab:hover{background:#d81d33}
+.chatfab[hidden]{display:none}
+.chatbox{position:fixed;right:20px;bottom:84px;z-index:31;width:min(360px,calc(100vw - 32px));background:var(--bg);color:var(--ink);border:1.5px solid var(--line);border-radius:16px;box-shadow:0 12px 40px rgba(0,0,0,.3);overflow:hidden}
+.chatbox[hidden]{display:none}
+.chathead{display:flex;justify-content:space-between;align-items:center;background:var(--green);color:#fff;padding:10px 10px 10px 16px}
+.chatx{font:inherit;font-size:26px;line-height:1;width:44px;height:44px;border:0;background:transparent;color:#fff;cursor:pointer}
+.chatbody{padding:16px;display:grid;gap:12px}
+.bubble{margin:0;background:var(--panel);padding:10px 14px;border-radius:14px 14px 14px 4px}
+.chatbox form{display:grid;gap:10px}
+@media (max-width:600px){.chatfab{right:12px;bottom:12px;padding:0 16px}.chatbox{right:16px;bottom:76px}}

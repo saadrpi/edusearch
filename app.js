@@ -107,6 +107,7 @@
     $$("[data-t]").forEach(el => { el.textContent = T(el.dataset.t); });
     $$("[data-tp]").forEach(el => { el.placeholder = T(el.dataset.tp); });
     $$("[data-ta]").forEach(el => { el.alt = T(el.dataset.ta); });
+    $$("[data-ta-label]").forEach(el => { el.setAttribute("aria-label", T(el.dataset.taLabel)); });
     $("#lang").lang = bn() ? "en" : "bn";
     fillSelects(); renderStats(); renderSubjects(); renderGuide(); renderWaivers();
   }

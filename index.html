@@ -21,6 +21,7 @@
       <a href="#compare" data-t="navCompare">Compare</a>
       <a href="#waivers" data-t="navWaivers">Waivers</a>
       <a href="#guide" data-t="navGuide">Fee guide</a>
+      <a href="#contact" data-t="navContact">Contact</a>
       <button type="button" id="lang" class="langbtn" lang="bn" data-t="langBtn">বাংলা</button>
     </nav>
   </div>
@@ -209,19 +210,73 @@
       <p class="tip" data-t="tip">Use the “Expected waiver” slider above to see how a scholarship changes your total.</p>
     </div>
   </section>
+  <section id="contact" class="band alt">
+    <div class="wrap">
+      <div class="head">
+        <h2 data-t="ctH">Contact &amp; feedback</h2>
+        <p class="note" data-t="ctLead">Found a wrong fee, a missing university or a bug? Have an idea? Tell us. Every message is read.</p>
+      </div>
+      <div class="ctgrid">
+        <div class="ctside">
+          <div class="card ctcard">
+            <b data-t="ctEmailH">Email</b>
+            <p data-t="ctEmailP">For feedback, corrections and partnership.</p>
+            <a class="ctmail" data-email href="#">&nbsp;</a>
+            <button type="button" class="ghost" id="ctCopy" data-t="ctCopy">Copy address</button>
+          </div>
+          <div class="card ctcard">
+            <b data-t="ctChatH">Live chat</b>
+            <p data-t="ctChatP">Chat with us for quick questions about using EduSearch.</p>
+            <button type="button" class="btn" data-chat-open data-t="ctChatBtn">Start live chat</button>
+          </div>
+        </div>
+        <form class="card ctform" id="ctForm">
+          <label><span data-t="ctName">Your name (optional)</span><input type="text" name="name" autocomplete="name"></label>
+          <label><span data-t="ctTopic">Topic</span>
+            <select name="topic">
+              <option value="fb" data-t="ctT1">Feedback or idea</option>
+              <option value="fix" data-t="ctT2">Fee or waiver correction</option>
+              <option value="bug" data-t="ctT3">Something is broken</option>
+              <option value="q" data-t="ctT4">Question</option>
+            </select>
+          </label>
+          <label><span data-t="ctMsg">Message</span><textarea name="msg" rows="6" required></textarea></label>
+          <button class="btn" type="submit" data-t="ctSend">Send by email</button>
+          <p class="small" data-t="ctNote">Opens your email app with the message ready to send.</p>
+        </form>
+      </div>
+    </div>
+  </section>
 </main>
 
 <footer class="foot">
   <div class="wrap footrow">
     <div><a class="logo" href="#top"><span class="dot"></span>EduSearch</a>
       <p data-t="footP">A fee-first way to choose a private university and subject in Bangladesh.</p></div>
-    <p class="small" data-t="footSmall">Fees shown are approximate estimates and change every intake. EduSearch is independent and not affiliated with any university or the UGC. Always check the official university website before you apply.</p>
+    <p class="small" data-t="footSmall">Fees are shown only where universities publish them on their websites, and they change every intake. EduSearch is independent and not affiliated with any university or the UGC. Always check the official university website before you apply.</p>
   </div>
 </footer>
+
+<button type="button" class="chatfab" data-chat-open aria-haspopup="dialog" aria-controls="chatBox">
+  <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path fill="currentColor" d="M4 4h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H9l-5 4v-4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z"/></svg>
+  <span data-t="chatFab">Chat</span>
+</button>
+<div class="chatbox" id="chatBox" role="dialog" aria-labelledby="chatTitle" hidden>
+  <div class="chathead"><b id="chatTitle" data-t="chatTitle">Chat with EduSearch</b><button type="button" class="chatx" id="chatClose" aria-label="Close" data-ta-label="close">×</button></div>
+  <div class="chatbody">
+    <p class="bubble" data-t="chatHello">Hi! 👋 How can we help you choose a university? Write your message and we will reply as soon as we can.</p>
+    <form id="chatForm">
+      <textarea name="msg" rows="4" required data-tp="chatPh" placeholder="Type your message…"></textarea>
+      <button class="btn" type="submit" data-t="chatSend">Send</button>
+    </form>
+    <p class="small" data-t="chatNote">Your message opens in your email app; replies come by email.</p>
+  </div>
+</div>
 
 <script src="data.js"></script>
 <script src="waivers.js"></script>
 <script src="i18n.js"></script>
 <script src="app.js"></script>
+<script src="contact.js"></script>
 </body>
 </html>
