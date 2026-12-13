@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>EduSearch</title>
-<meta name="claude:search" content="EduSearch is a search website for choosing Bangladeshi private universities and subjects by tuition fee. Visitors enter SSC and HSC GPA to estimate a result-based waiver and hide programmes they may not qualify for, then filter by fee range, city, area and subject, see fees as ranked bars, browse subject price ranges and compare universities side by side. Switches between English and Bangla. Bottle green and red design with a campus illustration, like a university finder or fee comparison site.">
+<meta name="claude:search" content="EduSearch is a search website for choosing Bangladeshi private universities and subjects by tuition fee. Visitors enter SSC and HSC GPA to apply each university's own published result-based waiver and hide programmes they may not qualify for, then filter by fee range, city, area and subject, see fees as ranked bars, browse subject price ranges and compare universities side by side. Switches between English and Bangla. Bottle green and red design with a campus illustration, like a university finder or fee comparison site.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@500;700;800&family=Hind+Siliguri:wght@400;500;600&display=swap" rel="stylesheet">
@@ -19,6 +19,7 @@
       <a href="#search" data-t="navSearch">Search</a>
       <a href="#subjects" data-t="navSubjects">Subjects</a>
       <a href="#compare" data-t="navCompare">Compare</a>
+      <a href="#waivers" data-t="navWaivers">Waivers</a>
       <a href="#guide" data-t="navGuide">Fee guide</a>
       <button type="button" id="lang" class="langbtn" lang="bn" data-t="langBtn">বাংলা</button>
     </nav>
@@ -104,9 +105,9 @@
               </div>
               <label><span data-t="group">HSC group</span><select data-f="group" class="groupSel"></select></label>
               <label class="chk"><input type="checkbox" data-f="golden"> <span data-t="golden">Golden A+ in both</span></label>
+              <label class="chk"><input type="checkbox" data-f="no4th"> <span data-t="no4th">GPA 5.00 in both without 4th subject</span></label>
               <p class="wnote" aria-live="polite"></p>
-              <label><span><span data-t="waiver">Expected waiver:</span> <b class="waiverOut">0%</b></span>
-                <input data-f="waiver" type="range" min="0" max="100" step="5"></label>
+              <label class="chk"><input type="checkbox" data-f="hasWaiver"> <span data-t="hasWaiver">Only universities with a published waiver</span></label>
               <label class="chk"><input type="checkbox" data-f="eligibleOnly"> <span data-t="eligibleOnly">Only programmes I qualify for</span></label>
             </fieldset>
             <fieldset>
@@ -169,6 +170,16 @@
     </div>
   </section>
 
+  <section id="waivers" class="band alt">
+    <div class="wrap">
+      <div class="head">
+        <h2 data-t="wvH">Result-based waivers by university</h2>
+        <p class="note" data-t="wvNote">Taken from each university's own website.</p>
+      </div>
+      <div id="waiverList" class="wvgrid"></div>
+    </div>
+  </section>
+
   <section id="guide" class="band green">
     <div class="wrap">
       <h2 data-t="guideH">How private university fees add up</h2>
@@ -193,6 +204,7 @@
 </footer>
 
 <script src="data.js"></script>
+<script src="waivers.js"></script>
 <script src="i18n.js"></script>
 <script src="app.js"></script>
 </body>

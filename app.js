@@ -13,12 +13,11 @@
   const byId = Object.fromEntries(UNIVERSITIES.map(u => [u.id, u]));
   const cities = [...new Set(UNIVERSITIES.map(u => u.city))];
 
-  // Typical result-based waiver tiers (percent) and entry requirements; indicative only
-  const WAIVER_TIERS = [50, 30, 20, 15, 10, 5, 0];
+  // Typical entry requirements (indicative); waivers come from waivers.js per university
   const SCIENCE_ONLY = ["CSE", "EEE", "CE", "ARCH", "PHR"];
 
-  const DEFAULT = { q: "", subject: "", city: "", area: "", min: 0, max: ANY, sort: "fee", view: "list", waiver: 0,
-    ssc: "", hsc: "", group: "", golden: false, eligibleOnly: true, cmp: ["nsu", "ewu", "diu"] };
+  const DEFAULT = { q: "", subject: "", city: "", area: "", min: 0, max: ANY, sort: "fee", view: "list",
+    ssc: "", hsc: "", group: "", golden: false, no4th: false, eligibleOnly: true, hasWaiver: false, cmp: ["nsu", "ewu", "diu"] };
   let st = { ...DEFAULT, lang: "en" };
   try { Object.assign(st, JSON.parse(localStorage.getItem("edusearch") || "{}")); } catch (e) {}
   if (!I18N[st.lang]) st.lang = "en";
@@ -40,9 +39,38 @@
   // Results
   const gpa = v => { const n = parseFloat(v); return n >= 1 && n <= 5 ? n : null; };
   const results = () => { const s = gpa(st.ssc), h = gpa(st.hsc); return s && h ? { s, h, t: s + h } : null; };
-  function tierIndex(r) {
-    if (r.s === 5 && r.h === 5) return st.golden ? 0 : 1;
-    return r.t >= 9.5 ? 2 : r.t >= 9 ? 3 : r.t >= 8.5 ? 4 : r.t >= 8 ? 5 : 6;
+
+  // Per-university waivers (waivers.js)
+  const policy = u => WAIVERS[u.id] || { rules: [] };
+  const hasRules = u => policy(u).rules.length > 0;
+  const WAIVER_UNIS = UNIVERSITIES.filter(hasRules);
+  function ruleMatches(r, res, code) {
+    if (r.progs && !r.progs.includes(code)) return false;
+    if (r.notProgs && r.notProgs.includes(code)) return false;
+    if (r.golden && !(st.golden && res.s === 5 && res.h === 5)) return false;
+    if (r.no4th && !((st.no4th || st.golden) && res.s === 5 && res.h === 5)) return false;
+    if (r.both && (res.s < r.both || res.h < r.both)) return false;
+    if (r.ssc && res.s < r.ssc) return false;
+    if (r.hsc && res.h < r.hsc) return false;
+    if (r.total && res.t < r.total - 1e-9) return false;
+    return true;
+  }
+  function share(dur, u, years) {
+    const terms = policy(u).terms || 3, n = years * terms;
+    return dur === "all" ? 1 : dur === "y1" ? 1 / years : dur === "unk" ? 1 / n : Math.min(1, +dur.slice(1) / n);
+  }
+  const wcache = new Map();
+  function waiverFor(p) {
+    const res = results();
+    if (!res || !hasRules(p.u)) return null;
+    const key = p.u.id + p.s + [st.ssc, st.hsc, st.golden, st.no4th].join("|");
+    if (wcache.has(key)) return wcache.get(key);
+    const pol = policy(p.u), hits = pol.rules.filter(r => ruleMatches(r, res, p.s));
+    const used = pol.stack ? hits : hits.slice(0, 1);
+    const save = Math.min(p.fee, used.reduce((a, r) => a + r.pct / 100 * p.fee * share(r.dur, p.u, p.sub.years), 0));
+    const w = { used, save };
+    wcache.set(key, w);
+    return w;
   }
   function eligible(p) {
     const r = results();
@@ -53,7 +81,7 @@
     return true;
   }
 
-  const eff = p => p.fee * (1 - st.waiver / 100);
+  const eff = p => p.fee - (waiverFor(p)?.save || 0);
 
   function fillSelects() {
     const opt = (v, t) => `<option value="${esc(v)}">${esc(t)}</option>`;
@@ -76,7 +104,7 @@
     $$("[data-t]").forEach(el => { el.textContent = T(el.dataset.t); });
     $$("[data-tp]").forEach(el => { el.placeholder = T(el.dataset.tp); });
     $("#lang").lang = bn() ? "en" : "bn";
-    fillSelects(); renderStats(); renderSubjects(); renderGuide();
+    fillSelects(); renderStats(); renderSubjects(); renderGuide(); renderWaivers();
   }
 
   function syncControls() {
@@ -85,12 +113,12 @@
       if (el.type === "checkbox") el.checked = !!v;
       else if (document.activeElement !== el || el.type !== "number") el.value = v;
     });
-    $$(".waiverOut").forEach(el => el.textContent = num(st.waiver) + "%");
     $$(".rangeOut").forEach(el => el.textContent = T("rangeOut")(lakh(st.min), st.max >= ANY ? T("any") : lakh(st.max)));
     $$(".seg button").forEach(b => b.classList.toggle("on", b.dataset.view === st.view));
     const r = results(), bad = (st.ssc && !gpa(st.ssc)) || (st.hsc && !gpa(st.hsc));
     $$(".wnote").forEach(el => {
-      el.textContent = bad ? T("waiverBad") : r ? T("waiverFrom")(num(WAIVER_TIERS[tierIndex(r)]), num(r.t, 2)) : T("waiverNone");
+      const n = r ? WAIVER_UNIS.filter(u => PROGS.some(p => p.u === u && waiverFor(p)?.used.length)).length : 0;
+      el.textContent = bad ? T("waiverBad") : r ? T("waiverCount")(num(n), num(WAIVER_UNIS.length)) : T("waiverNone");
       el.classList.toggle("bad", !!bad);
     });
   }
@@ -99,6 +127,7 @@
     if (st.subject && p.s !== st.subject) return false;
     if (st.city && p.u.city !== st.city) return false;
     if (st.area && p.u.area !== st.area) return false;
+    if (st.hasWaiver && !hasRules(p.u)) return false;
     const e = eff(p);
     if (e < st.min || (st.max < ANY && e > st.max)) return false;
     const toks = st.q.toLowerCase().split(/\s+/).filter(Boolean);
@@ -108,11 +137,20 @@
   }
 
   const sorters = {
-    fee: (a, b) => a.fee - b.fee,
-    "-fee": (a, b) => b.fee - a.fee,
-    credit: (a, b) => a.fee / a.cr - b.fee / b.cr,
-    name: (a, b) => a.u.name.localeCompare(b.u.name) || a.fee - b.fee
+    fee: (a, b) => eff(a) - eff(b),
+    "-fee": (a, b) => eff(b) - eff(a),
+    credit: (a, b) => eff(a) / a.cr - eff(b) / b.cr,
+    name: (a, b) => a.u.name.localeCompare(b.u.name) || eff(a) - eff(b)
   };
+
+  const durText = d => T("dur")[d] || "";
+  function waiverHTML(p) {
+    if (!hasRules(p.u)) return `<div class="wv none">${esc(T("noPolicy"))}</div>`;
+    const w = waiverFor(p);
+    if (!w) return "";
+    if (!w.used.length) return `<div class="wv none">${esc(T("noMatch"))}</div>`;
+    return w.used.map(r => `<div class="wv yes">${esc(T("applied")(num(r.pct), durText(r.dur), taka(r.pct / 100 * p.fee * share(r.dur, p.u, p.sub.years))))}</div>`).join("");
+  }
 
   const cmpBox = id => `<label class="chk"><input type="checkbox" data-cmp="${id}" ${st.cmp.includes(id) ? "checked" : ""}> ${esc(T("compare"))}</label>`;
 
@@ -137,21 +175,22 @@
             <div class="meta">${esc(p.u.name)} · ${esc(p.u.area)}, ${esc(cityName(p.u.city))} · ${num(p.cr)} ${esc(T("credits"))} · ${num(p.sub.years)} ${esc(T("years"))}</div></div>
           <div class="track" title="${esc(lakh(e))}"><div class="fill" style="width:${(e / TOP * 100).toFixed(1)}%"></div></div>
           <div><div class="fee">${esc(lakh(e))}</div>
-            <div class="sub">${st.waiver ? `<span class="was">${esc(lakh(p.fee))}</span>` : ""}${taka(e / p.cr)} ${esc(T("perCredit"))} · ${taka(e / p.sub.years)} ${esc(T("perYear"))}</div>
-            ${cmpBox(p.u.id)}</div>
+            <div class="sub">${e < p.fee ? `<span class="was">${esc(lakh(p.fee))}</span>` : ""}${taka(e / p.cr)} ${esc(T("perCredit"))} · ${taka(e / p.sub.years)} ${esc(T("perYear"))}</div>
+            ${waiverHTML(p)}${cmpBox(p.u.id)}</div>
         </div>`;
       }).join("");
       if (list.length > limit) html += `<button type="button" class="ghost more" id="more">${esc(T("more")(num(Math.min(25, list.length - limit)), num(list.length - limit)))}</button>`;
     } else {
       const groups = {};
       for (const p of list) (groups[p.u.id] ||= []).push(p);
-      const minFee = g => Math.min(...g.map(p => p.fee));
+      const minFee = g => Math.min(...g.map(eff));
       const order = Object.values(groups).sort((a, b) => st.sort === "name" ? a[0].u.name.localeCompare(b[0].u.name) : st.sort === "-fee" ? minFee(b) - minFee(a) : minFee(a) - minFee(b));
       html += `<div class="unigrid">${order.map(g => {
         const u = g[0].u;
         return `<article class="card"><h3>${esc(u.name)}</h3>
           <div class="sub">${esc(u.area)}, ${esc(cityName(u.city))} · ${esc(T("founded"))} ${year(u.founded)}</div>
-          <ul>${g.sort((a, b) => a.fee - b.fee).map(p => `<li><span>${esc(subShort(p.s))} <span class="sub">${num(p.cr)} ${esc(T("cr"))}</span></span><b>${esc(lakh(eff(p)))}</b></li>`).join("")}</ul>
+          ${hasRules(u) ? (results() ? "" : `<div class="wv yes">${esc(T("navWaivers"))}: ${esc(policy(u).rules.map(r => num(r.pct) + "%").filter((v, i, a) => a.indexOf(v) === i).join(", "))}</div>`) : `<div class="wv none">${esc(T("noPolicy"))}</div>`}
+          <ul>${g.sort((a, b) => eff(a) - eff(b)).map(p => `<li><span>${esc(subShort(p.s))} <span class="sub">${num(p.cr)} ${esc(T("cr"))}</span></span><b>${esc(lakh(eff(p)))}</b></li>`).join("")}</ul>
           <div class="links2"><a href="${esc(u.web)}" target="_blank" rel="noopener">${esc(T("web"))}</a>${cmpBox(u.id)}</div>
         </article>`;
       }).join("")}</div>`;
@@ -186,13 +225,46 @@
   }
 
   function renderGuide() {
-    $("#guideTables").innerHTML = `
-      <div><h3>${esc(T("wtH"))}</h3>
-        ${T("wt").map((l, i) => `<div class="wt"><span>${esc(l)}</span><i><b style="width:${WAIVER_TIERS[i] * 2}%"></b></i><strong>${num(WAIVER_TIERS[i])}%</strong></div>`).join("")}
-        <p class="small">${esc(T("wtNote"))}</p></div>
-      <div><h3>${esc(T("erH"))}</h3>
+    $("#guideTables").innerHTML = `<div><h3>${esc(T("erH"))}</h3>
         ${T("er").map(([a, b]) => `<div class="er"><b>${esc(a)}</b><span>${esc(b)}</span></div>`).join("")}
         <p class="small">${esc(T("erNote"))}</p></div>`;
+  }
+
+  function condLabel(r) {
+    const names = l => l.map(subShort).join(", ");
+    const parts = [];
+    if (r.golden) parts.push(T("cGolden"));
+    else if (r.no4th) parts.push(T("cNo4th"));
+    else {
+      if (r.both) parts.push(T("cBoth")(num(r.both, 2)));
+      if (r.ssc) parts.push(T("cSsc")(num(r.ssc, 2)));
+      if (r.hsc) parts.push(T("cHsc")(num(r.hsc, 2)));
+      if (r.total) parts.push(T("cTotal")(num(r.total, 2)));
+    }
+    if (r.progs) parts.push(T("cOnly")(names(r.progs)));
+    if (r.notProgs) parts.push(T("cExcept")(names(r.notProgs)));
+    return parts.join(" · ");
+  }
+
+  function renderWaivers() {
+    const res = results();
+    const order = [...WAIVER_UNIS.sort((a, b) => a.name.localeCompare(b.name)),
+      ...UNIVERSITIES.filter(u => !hasRules(u)).sort((a, b) => a.name.localeCompare(b.name))];
+    $("#waiverList").innerHTML = order.map(u => {
+      const pol = policy(u), note = pol.note ? pol.note[st.lang] : "";
+      const applied = new Set();
+      if (res) for (const [c] of u.p) { const m = pol.rules.filter(r => ruleMatches(r, res, c)); (pol.stack ? m : m.slice(0, 1)).forEach(r => applied.add(r)); }
+      const body = pol.rules.length
+        ? `<ul>${pol.rules.map(r => {
+            const hit = applied.has(r);
+            return `<li class="${hit ? "hit" : ""}"><span>${esc(condLabel(r))}<span class="sub"> ${esc(durText(r.dur))}</span></span><b>${num(r.pct)}%</b></li>`;
+          }).join("")}</ul>`
+        : `<p class="nopol">${esc(T("noPolicyLong"))}</p>`;
+      return `<article class="card wcard${pol.rules.length ? "" : " off"}"><h3>${esc(u.name)}</h3>
+        <div class="sub">${esc(u.short)} · ${esc(cityName(u.city))}</div>${body}
+        ${note ? `<p class="small">${esc(note)}</p>` : ""}
+        <div class="links2"><a href="${esc(pol.src || u.web)}" target="_blank" rel="noopener">${esc(T(pol.src ? "official" : "web"))}</a></div></article>`;
+    }).join("");
   }
 
   function renderCompare() {
@@ -202,21 +274,22 @@
     const us = st.cmp.map(id => byId[id]).filter(Boolean);
     if (!us.length) { $("#compareOut").innerHTML = `<p class="empty">${esc(T("pickOne"))}</p>`; return; }
     const keys = Object.keys(SUBJECTS).filter(k => us.some(u => u.p.some(p => p[0] === k)));
-    const cell = (u, k) => { const p = u.p.find(p => p[0] === k); return p ? p[2] * (1 - st.waiver / 100) : null; };
+    const cell = (u, k) => { const p = PROGS.find(p => p.u === u && p.s === k); return p ? eff(p) : null; };
     const rows = keys.map(k => {
       const vals = us.map(u => cell(u, k)), have = vals.filter(v => v != null), best = have.length > 1 ? Math.min(...have) : -1;
       return `<tr><td>${esc(subName(k))}</td>${vals.map(v => v == null ? `<td class="na">${esc(T("notOffered"))}</td>` : `<td class="${v === best ? "best" : ""}">${esc(lakh(v))}</td>`).join("")}</tr>`;
     }).join("");
     $("#compareOut").innerHTML = `<div class="scroll"><table>
-      <thead><tr><th>${esc(T("thSubject"))}${st.waiver ? ` <span class="sub">${esc(T("withWaiver")(num(st.waiver)))}</span>` : ""}</th>${us.map(u => `<th>${esc(u.short)}</th>`).join("")}</tr></thead>
+      <thead><tr><th>${esc(T("thSubject"))}</th>${us.map(u => `<th>${esc(u.short)}</th>`).join("")}</tr></thead>
       <tbody><tr><td>${esc(T("location"))}</td>${us.map(u => `<td>${esc(u.area)}, ${esc(cityName(u.city))}</td>`).join("")}</tr>
+      <tr><td>${esc(T("navWaivers"))}</td>${us.map(u => `<td>${hasRules(u) ? esc(policy(u).rules.map(r => num(r.pct) + "%").filter((v, i, a) => a.indexOf(v) === i).join(", ")) : `<span class="sub">${esc(T("noPolicy"))}</span>`}</td>`).join("")}</tr>
       <tr><td>${esc(T("foundedCap"))}</td>${us.map(u => `<td>${year(u.founded)}</td>`).join("")}</tr>
       ${rows}
       <tr><td>${esc(T("listed"))}</td>${us.map(u => `<td>${num(u.p.length)}</td>`).join("")}</tr></tbody></table></div>
       <p class="note" style="margin-top:12px">${esc(T("redNote"))}</p>`;
   }
 
-  const render = () => { syncControls(); renderResults(); renderCompare(); save(); };
+  const render = () => { syncControls(); renderResults(); renderCompare(); renderWaivers(); save(); };
 
   // One handler for every filter control (data-f="stateKey")
   function onFilter(e) {
@@ -228,7 +301,6 @@
     if (k === "min" && st.min > st.max) st.max = st.min;
     if (k === "max" && st.max < st.min) st.min = st.max;
     if (k === "city") fillAreas();
-    if (["ssc", "hsc", "golden"].includes(k)) { const r = results(); if (r) st.waiver = WAIVER_TIERS[tierIndex(r)]; }
     limit = 25; showHidden = false;
     render();
   }

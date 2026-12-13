@@ -191,3 +191,17 @@ legend{font:700 17px/1.2 "Anek Bangla",sans-serif;padding:0;margin-bottom:10px}
   .filters{position:static;max-height:none}
   .gt{grid-template-columns:minmax(0,1fr)}
 }
+
+/* per-university waivers */
+.wv{font-size:13px;margin-top:4px;max-width:30em}
+.wv.yes{color:var(--bar);font-weight:600}
+.wv.none{color:var(--mute)}
+.wvgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:16px}
+.wcard li{align-items:baseline}
+.wcard li.hit{background:light-dark(#fde8eb,#3a1218);margin:0 -8px;padding:6px 8px;border-radius:6px}
+.wcard li.hit b{color:var(--red)}
+.wcard.off{background:transparent;border-style:dashed}
+.nopol{margin:12px 0 0;color:var(--mute);font-size:15px}
+.wcard .small{color:var(--mute);margin:10px 0 0}
+.gt{grid-template-columns:minmax(0,1fr);max-width:720px}
+@media(max-width:600px){.nav{position:static}html{scroll-padding-top:0}}

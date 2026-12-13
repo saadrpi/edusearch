@@ -2,7 +2,8 @@
 
 A search website for choosing Bangladeshi private universities and subjects by tuition fee.
 
-- Filter programmes by subject, city, maximum budget and expected waiver
+- Enter SSC and HSC GPA to apply each university's own published result-based waiver (rules and sources in `waivers.js`)
+- Filter programmes by subject, fee range, city and area
 - See what each subject costs across universities
 - Compare up to three universities side by side
 - English and বাংলা interface
