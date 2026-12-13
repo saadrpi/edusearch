@@ -106,6 +106,7 @@
     document.documentElement.lang = st.lang;
     $$("[data-t]").forEach(el => { el.textContent = T(el.dataset.t); });
     $$("[data-tp]").forEach(el => { el.placeholder = T(el.dataset.tp); });
+    $$("[data-ta]").forEach(el => { el.alt = T(el.dataset.ta); });
     $("#lang").lang = bn() ? "en" : "bn";
     fillSelects(); renderStats(); renderSubjects(); renderGuide(); renderWaivers();
   }

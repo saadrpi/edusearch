@@ -214,3 +214,21 @@ legend{font:700 17px/1.2 "Anek Bangla",sans-serif;padding:0;margin-bottom:10px}
 a.kind:hover{text-decoration:underline}
 td .kind{margin-top:2px}
 .fnote{color:var(--mute);margin:10px 0 0}
+
+/* Justice for Hadi banner */
+.jfh{background:#111;color:#fff;border-bottom:4px solid var(--red)}
+.jfhrow{display:grid;grid-template-columns:auto 1fr;gap:24px;align-items:center;padding-block:20px}
+.jfhimg{margin:0;width:150px}
+.jfhimg img{display:block;width:150px;height:150px;object-fit:cover;object-position:50% 20%;border-radius:8px;filter:grayscale(1)}
+.jfhimg figcaption{font-size:.72rem;opacity:.7;margin-top:4px}
+.jfhkick{margin:0;color:var(--red);font-weight:700;text-transform:uppercase;letter-spacing:.06em;font-size:.8rem}
+.jfh h2{margin:2px 0 4px;font-size:clamp(1.5rem,3.5vw,2.2rem);line-height:1.15}
+.jfhname{margin:0 0 6px;font-weight:600}
+.jfhtext p:not(.jfhkick):not(.jfhname){margin:0 0 12px;max-width:62ch;opacity:.9}
+.jfhbtn{display:inline-block;background:var(--red);color:#fff;font-weight:700;padding:10px 16px;border-radius:6px;text-decoration:none;min-height:44px;box-sizing:border-box}
+.jfhbtn:hover{filter:brightness(1.1)}
+@media (max-width:600px){
+  .jfhrow{grid-template-columns:1fr;gap:14px}
+  .jfhimg,.jfhimg img{width:110px;height:auto}
+  .jfhimg img{height:110px}
+}
