@@ -12,6 +12,8 @@ Plain HTML, CSS and JavaScript with no build step: open `index.html` in a browse
 
 ## Data
 
-All universities and fees live in `data.js`. Each programme is `[subjectCode, totalCredits, totalFeeBDT]`.
-The fees are approximate estimates for planning and must be checked against each university's official fee page.
-Interface text for both languages lives in `i18n.js`.
+- `data.js`: universities and programme fees. Each programme is `[subjectCode, totalCredits, totalFeeBDT, kind, sourceUrl?]`, where `kind` is `t` (total published on the university's website), `r` (official per-credit rate × credits) or `e` (estimate, nothing published). `feeSrc` and `feeNote` record each university's fee page and caveats.
+- `waivers.js`: each university's published SSC/HSC result-based waiver rules, with source links.
+- `i18n.js`: interface text in English and Bangla.
+
+Figures were collected from official university websites in December 2026. Fees and waivers change every intake, so check the linked pages before relying on them.

@@ -5,7 +5,7 @@
   const median = a => { const s = [...a].sort((x, y) => x - y), m = s.length >> 1; return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2; };
 
   // Flatten programmes
-  const PROGS = UNIVERSITIES.flatMap(u => u.p.map(([s, cr, fee]) => ({ u, s, cr, fee, sub: SUBJECTS[s] })));
+  const PROGS = UNIVERSITIES.flatMap(u => u.p.map(([s, cr, fee, kind, src]) => ({ u, s, cr, fee, kind, src: src || u.feeSrc, sub: SUBJECTS[s] })));
   const TOP = Math.max(...PROGS.map(p => p.fee));
   const ANY = 1600000; // slider top = no upper limit
   const cheapest = {};
@@ -17,7 +17,7 @@
   const SCIENCE_ONLY = ["CSE", "EEE", "CE", "ARCH", "PHR"];
 
   const DEFAULT = { q: "", subject: "", city: "", area: "", min: 0, max: ANY, sort: "fee", view: "list",
-    ssc: "", hsc: "", group: "", golden: false, no4th: false, eligibleOnly: true, hasWaiver: false, cmp: ["nsu", "ewu", "diu"] };
+    ssc: "", hsc: "", group: "", golden: false, no4th: false, eligibleOnly: true, hasWaiver: false, officialOnly: false, cmp: ["nsu", "ewu", "diu"] };
   let st = { ...DEFAULT, lang: "en" };
   try { Object.assign(st, JSON.parse(localStorage.getItem("edusearch") || "{}")); } catch (e) {}
   if (!I18N[st.lang]) st.lang = "en";
@@ -128,6 +128,7 @@
     if (st.city && p.u.city !== st.city) return false;
     if (st.area && p.u.area !== st.area) return false;
     if (st.hasWaiver && !hasRules(p.u)) return false;
+    if (st.officialOnly && p.kind === "e") return false;
     const e = eff(p);
     if (e < st.min || (st.max < ANY && e > st.max)) return false;
     const toks = st.q.toLowerCase().split(/\s+/).filter(Boolean);
@@ -151,6 +152,11 @@
     if (!w.used.length) return `<div class="wv none">${esc(T("noMatch"))}</div>`;
     return w.used.map(r => `<div class="wv yes">${esc(T("applied")(num(r.pct), durText(r.dur), taka(r.pct / 100 * p.fee * share(r.dur, p.u, p.sub.years))))}</div>`).join("");
   }
+
+  const kindHTML = p => {
+    const label = esc(T("kind")[p.kind]);
+    return p.kind !== "e" && p.src ? `<a class="kind k${p.kind}" href="${esc(p.src)}" target="_blank" rel="noopener">${label}</a>` : `<span class="kind k${p.kind}">${label}</span>`;
+  };
 
   const cmpBox = id => `<label class="chk"><input type="checkbox" data-cmp="${id}" ${st.cmp.includes(id) ? "checked" : ""}> ${esc(T("compare"))}</label>`;
 
@@ -176,7 +182,7 @@
           <div class="track" title="${esc(lakh(e))}"><div class="fill" style="width:${(e / TOP * 100).toFixed(1)}%"></div></div>
           <div><div class="fee">${esc(lakh(e))}</div>
             <div class="sub">${e < p.fee ? `<span class="was">${esc(lakh(p.fee))}</span>` : ""}${taka(e / p.cr)} ${esc(T("perCredit"))} · ${taka(e / p.sub.years)} ${esc(T("perYear"))}</div>
-            ${waiverHTML(p)}${cmpBox(p.u.id)}</div>
+            ${kindHTML(p)}${waiverHTML(p)}${cmpBox(p.u.id)}</div>
         </div>`;
       }).join("");
       if (list.length > limit) html += `<button type="button" class="ghost more" id="more">${esc(T("more")(num(Math.min(25, list.length - limit)), num(list.length - limit)))}</button>`;
@@ -190,8 +196,9 @@
         return `<article class="card"><h3>${esc(u.name)}</h3>
           <div class="sub">${esc(u.area)}, ${esc(cityName(u.city))} · ${esc(T("founded"))} ${year(u.founded)}</div>
           ${hasRules(u) ? (results() ? "" : `<div class="wv yes">${esc(T("navWaivers"))}: ${esc(policy(u).rules.map(r => num(r.pct) + "%").filter((v, i, a) => a.indexOf(v) === i).join(", "))}</div>`) : `<div class="wv none">${esc(T("noPolicy"))}</div>`}
-          <ul>${g.sort((a, b) => eff(a) - eff(b)).map(p => `<li><span>${esc(subShort(p.s))} <span class="sub">${num(p.cr)} ${esc(T("cr"))}</span></span><b>${esc(lakh(eff(p)))}</b></li>`).join("")}</ul>
-          <div class="links2"><a href="${esc(u.web)}" target="_blank" rel="noopener">${esc(T("web"))}</a>${cmpBox(u.id)}</div>
+          <ul>${g.sort((a, b) => eff(a) - eff(b)).map(p => `<li><span>${esc(subShort(p.s))} <span class="sub">${num(p.cr)} ${esc(T("cr"))}</span> ${kindHTML(p)}</span><b>${esc(lakh(eff(p)))}</b></li>`).join("")}</ul>
+          ${u.feeNote ? `<p class="small fnote">${esc(u.feeNote[st.lang])}</p>` : ""}
+          <div class="links2"><a href="${esc(u.feeSrc || u.web)}" target="_blank" rel="noopener">${esc(T(u.feeSrc ? "feePage" : "web"))}</a>${cmpBox(u.id)}</div>
         </article>`;
       }).join("")}</div>`;
     }
@@ -277,7 +284,7 @@
     const cell = (u, k) => { const p = PROGS.find(p => p.u === u && p.s === k); return p ? eff(p) : null; };
     const rows = keys.map(k => {
       const vals = us.map(u => cell(u, k)), have = vals.filter(v => v != null), best = have.length > 1 ? Math.min(...have) : -1;
-      return `<tr><td>${esc(subName(k))}</td>${vals.map(v => v == null ? `<td class="na">${esc(T("notOffered"))}</td>` : `<td class="${v === best ? "best" : ""}">${esc(lakh(v))}</td>`).join("")}</tr>`;
+      return `<tr><td>${esc(subName(k))}</td>${vals.map((v, i) => v == null ? `<td class="na">${esc(T("notOffered"))}</td>` : `<td class="${v === best ? "best" : ""}">${esc(lakh(v))}<br><span class="kind k${PROGS.find(p => p.u === us[i] && p.s === k).kind}">${esc(T("kind")[PROGS.find(p => p.u === us[i] && p.s === k).kind])}</span></td>`).join("")}</tr>`;
     }).join("");
     $("#compareOut").innerHTML = `<div class="scroll"><table>
       <thead><tr><th>${esc(T("thSubject"))}</th>${us.map(u => `<th>${esc(u.short)}</th>`).join("")}</tr></thead>
