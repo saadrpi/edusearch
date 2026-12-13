@@ -12,7 +12,7 @@ Plain HTML, CSS and JavaScript with no build step: open `index.html` in a browse
 
 ## Data
 
-- `data.js`: universities and programme fees. Each programme is `[subjectCode, totalCredits, totalFeeBDT, kind, sourceUrl?]`, where `kind` is `t` (total published on the university's website), `r` (official per-credit rate × credits) or `e` (estimate, nothing published). `feeSrc` and `feeNote` record each university's fee page and caveats.
+- `data.js`: universities and programme fees. Each programme is `[subjectCode, totalCredits, totalFeeBDT, kind, sourceUrl?]`, where `kind` is `t` (total published on the university's website), `r` (official per-credit rate × credits) or `e` (offered, but no fee published: fee is null and the programme is not listed). `feeSrc` and `feeNote` record each university's fee page and caveats.
 - `waivers.js`: each university's published SSC/HSC result-based waiver rules, with source links.
 - `i18n.js`: interface text in English and Bangla.
 

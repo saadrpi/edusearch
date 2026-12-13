@@ -5,19 +5,22 @@
   const median = a => { const s = [...a].sort((x, y) => x - y), m = s.length >> 1; return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2; };
 
   // Flatten programmes
-  const PROGS = UNIVERSITIES.flatMap(u => u.p.map(([s, cr, fee, kind, src]) => ({ u, s, cr, fee, kind, src: src || u.feeSrc, sub: SUBJECTS[s] })));
+  const ALL = UNIVERSITIES.flatMap(u => u.p.map(([s, cr, fee, kind, src]) => ({ u, s, cr, fee, kind, src: src || u.feeSrc, sub: SUBJECTS[s] })));
+  const PROGS = ALL.filter(p => p.fee != null); // only fees published by universities are shown
+  const FEE_UNIS = [...new Set(PROGS.map(p => p.u))];
+  const cities = [...new Set(FEE_UNIS.map(u => u.city))];
   const TOP = Math.max(...PROGS.map(p => p.fee));
   const ANY = 1600000; // slider top = no upper limit
   const cheapest = {};
   for (const p of PROGS) if (!cheapest[p.s] || p.fee < cheapest[p.s]) cheapest[p.s] = p.fee;
   const byId = Object.fromEntries(UNIVERSITIES.map(u => [u.id, u]));
-  const cities = [...new Set(UNIVERSITIES.map(u => u.city))];
+
 
   // Typical entry requirements (indicative); waivers come from waivers.js per university
   const SCIENCE_ONLY = ["CSE", "EEE", "CE", "ARCH", "PHR"];
 
   const DEFAULT = { q: "", subject: "", city: "", area: "", min: 0, max: ANY, sort: "fee", view: "list",
-    ssc: "", hsc: "", group: "", golden: false, no4th: false, eligibleOnly: true, hasWaiver: false, officialOnly: false, cmp: ["nsu", "ewu", "diu"] };
+    ssc: "", hsc: "", group: "", golden: false, no4th: false, eligibleOnly: true, hasWaiver: false, cmp: ["nsu", "ewu", "diu"] };
   let st = { ...DEFAULT, lang: "en" };
   try { Object.assign(st, JSON.parse(localStorage.getItem("edusearch") || "{}")); } catch (e) {}
   if (!I18N[st.lang]) st.lang = "en";
@@ -92,7 +95,7 @@
     fillAreas();
   }
   function fillAreas() {
-    const us = UNIVERSITIES.filter(u => !st.city || u.city === st.city);
+    const us = FEE_UNIS.filter(u => !st.city || u.city === st.city);
     const areas = [...new Map(us.map(u => [u.area + "|" + u.city, u])).values()].sort((a, b) => a.area.localeCompare(b.area));
     if (st.area && !areas.some(u => u.area === st.area)) st.area = "";
     $$(".areaSel").forEach(el => el.innerHTML = `<option value="">${esc(T("allAreas"))}</option>` +
@@ -128,7 +131,6 @@
     if (st.city && p.u.city !== st.city) return false;
     if (st.area && p.u.area !== st.area) return false;
     if (st.hasWaiver && !hasRules(p.u)) return false;
-    if (st.officialOnly && p.kind === "e") return false;
     const e = eff(p);
     if (e < st.min || (st.max < ANY && e > st.max)) return false;
     const toks = st.q.toLowerCase().split(/\s+/).filter(Boolean);
@@ -197,6 +199,7 @@
           <div class="sub">${esc(u.area)}, ${esc(cityName(u.city))} · ${esc(T("founded"))} ${year(u.founded)}</div>
           ${hasRules(u) ? (results() ? "" : `<div class="wv yes">${esc(T("navWaivers"))}: ${esc(policy(u).rules.map(r => num(r.pct) + "%").filter((v, i, a) => a.indexOf(v) === i).join(", "))}</div>`) : `<div class="wv none">${esc(T("noPolicy"))}</div>`}
           <ul>${g.sort((a, b) => eff(a) - eff(b)).map(p => `<li><span>${esc(subShort(p.s))} <span class="sub">${num(p.cr)} ${esc(T("cr"))}</span> ${kindHTML(p)}</span><b>${esc(lakh(eff(p)))}</b></li>`).join("")}</ul>
+          ${(() => { const nf = ALL.filter(p => p.u === u && p.fee == null).map(p => subShort(p.s)); return nf.length ? `<p class="small fnote">${esc(T("noFeeList")(nf.join(", ")))}</p>` : ""; })()}
           ${u.feeNote ? `<p class="small fnote">${esc(u.feeNote[st.lang])}</p>` : ""}
           <div class="links2"><a href="${esc(u.feeSrc || u.web)}" target="_blank" rel="noopener">${esc(T(u.feeSrc ? "feePage" : "web"))}</a>${cmpBox(u.id)}</div>
         </article>`;
@@ -223,7 +226,7 @@
     const cse = PROGS.filter(p => p.s === "CSE").map(p => p.fee);
     const bba = PROGS.filter(p => p.s === "BBA").map(p => p.fee);
     $("#stats").innerHTML = [
-      [num(UNIVERSITIES.length), T("st1")(num(cities.length))],
+      [num(new Set(PROGS.map(p => p.u)).size), T("st1")(num(new Set(PROGS.map(p => p.u.city)).size))],
       [num(PROGS.length), T("st2")],
       [lakh(Math.min(...cse)), T("st3")],
       [lakh(Math.min(...bba)), T("st4")]
@@ -281,10 +284,10 @@
     const us = st.cmp.map(id => byId[id]).filter(Boolean);
     if (!us.length) { $("#compareOut").innerHTML = `<p class="empty">${esc(T("pickOne"))}</p>`; return; }
     const keys = Object.keys(SUBJECTS).filter(k => us.some(u => u.p.some(p => p[0] === k)));
-    const cell = (u, k) => { const p = PROGS.find(p => p.u === u && p.s === k); return p ? eff(p) : null; };
+    const cell = (u, k) => { const p = ALL.find(p => p.u === u && p.s === k); return !p ? null : p.fee == null ? "nf" : eff(p); };
     const rows = keys.map(k => {
-      const vals = us.map(u => cell(u, k)), have = vals.filter(v => v != null), best = have.length > 1 ? Math.min(...have) : -1;
-      return `<tr><td>${esc(subName(k))}</td>${vals.map((v, i) => v == null ? `<td class="na">${esc(T("notOffered"))}</td>` : `<td class="${v === best ? "best" : ""}">${esc(lakh(v))}<br><span class="kind k${PROGS.find(p => p.u === us[i] && p.s === k).kind}">${esc(T("kind")[PROGS.find(p => p.u === us[i] && p.s === k).kind])}</span></td>`).join("")}</tr>`;
+      const vals = us.map(u => cell(u, k)), have = vals.filter(v => typeof v === "number"), best = have.length > 1 ? Math.min(...have) : -1;
+      return `<tr><td>${esc(subName(k))}</td>${vals.map((v, i) => v == null ? `<td class="na">${esc(T("notOffered"))}</td>` : v === "nf" ? `<td class="na">${esc(T("noFee"))}</td>` : `<td class="${v === best ? "best" : ""}">${esc(lakh(v))}<br><span class="kind k${PROGS.find(p => p.u === us[i] && p.s === k).kind}">${esc(T("kind")[PROGS.find(p => p.u === us[i] && p.s === k).kind])}</span></td>`).join("")}</tr>`;
     }).join("");
     $("#compareOut").innerHTML = `<div class="scroll"><table>
       <thead><tr><th>${esc(T("thSubject"))}</th>${us.map(u => `<th>${esc(u.short)}</th>`).join("")}</tr></thead>
